@@ -1,5 +1,6 @@
 import random
 import pygame
+import sys
 from food import Food
 
 pygame.init()
@@ -77,6 +78,13 @@ class Snake():
     def move(self):
         self.move_body()
         self.move_head()
+
+def game_over(hero):
+    skip = 2 * hero.head.width // hero.speed
+    if hero.head.collidelist(hero.body[skip:]) != -1:
+        print('game over')
+        pygame.quit()
+        sys.exit()
 
 background = pygame.Surface((WIDTH, HEIGHT))
 background.fill((30, 30, 30))
