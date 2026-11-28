@@ -6,7 +6,7 @@ from food import Food
 pygame.init()
 
 WIDTH = 900
-HEIGHT = 900
+HEIGHT = 700
 FPS = 40
 HEAD_SIZE = 50
 
