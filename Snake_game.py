@@ -54,7 +54,7 @@ class Snake():
 
         for i in range(len(self.body) - 1, 0, -1):
             self.body[i].center = self.body[i - 1].center
-            
+
         if self.body:
             self.body[0].center = self.head.center
 
@@ -84,9 +84,6 @@ class Snake():
                 self.dy = 0
 
     def grow(self):
-        new = pygame.Rect(0, 0, self.body_size, self.body_size)
-        new.center = self.head.center
-        self.body.append(new)
         self.pending += self.segments_per_food
         self.pulse_start = pygame.time.get_ticks()
 
@@ -122,7 +119,7 @@ class Snake():
 
 def game_over(hero):
     skip = 2 * hero.head.width // hero.speed
-    if hero.head.collidelist(hero.body[skip:]) != -1:
+    if hero.head.inflate(-20, -20).collidelist(hero.body[skip:]) != -1:
         print('game over')
         pygame.quit()
         sys.exit()
