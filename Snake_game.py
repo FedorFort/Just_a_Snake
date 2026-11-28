@@ -29,13 +29,19 @@ class Snake():
         self.dy = 0
         self.speed = 5
         self.color = (100, 200, 100)
+        self.pulse_start = None
+        self.pulse_width = 10
+        self.pulse_speed = 20
+        self.pulse_amp = 0.5
         
     def draw_head(self, screen):
-        pygame.draw.rect(screen, self.color, self.head)
+        extra = round(self.head.width * (self.pulse_scale(0) - 1))
+        pygame.draw.rect(screen, self.color, self.head.inflate(extra, extra))
 
     def draw_body(self, screen: pygame.Surface):
-        for piece in self.body:
-            pygame.draw.rect(screen, self.color, piece)
+        for i, piece in enumerate(self.body, start=1):
+            extra = round(piece.width * (self.pulse_scale(i) - 1))
+            pygame.draw.rect(screen, self.color, piece.inflate(extra, extra))
         
     def move_head(self):
         self.head.x += self.dx * self.speed
@@ -67,13 +73,14 @@ class Snake():
                 self.dy = 0
 
     def grow(self):
-        new = pygame.Rect(*self.head.center, self.body_size, self.body_size)
+        new = pygame.Rect(0, 0, self.body_size, self.body_size)
         new.center = self.head.center
         self.body.append(new)
+        self.pulse_start = pygame.time.get_ticks()
 
     def draw(self, screen: pygame.Surface):
-        self.draw_head(screen)
         self.draw_body(screen)
+        self.draw_head(screen)
 
     def move(self):
         self.move_body()
@@ -89,6 +96,17 @@ class Snake():
             self.head.top = 0
         elif self.head.top < 0:
             self.head.bottom = height
+
+    def pulse_scale(self, index):
+        if self.pulse_start is None:
+            return 1
+        elapsed = (pygame.time.get_ticks() - self.pulse_start) / 1000
+        center = elapsed * self.pulse_speed
+        if center - self.pulse_width > len(self.body):
+            self.pulse_start = None
+            return 1
+        bump = max(0, 1 - abs(index - center) / self.pulse_width)
+        return 1 + self.pulse_amp * bump
 
 def game_over(hero):
     skip = 2 * hero.head.width // hero.speed
