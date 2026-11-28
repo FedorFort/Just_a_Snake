@@ -33,6 +33,8 @@ class Snake():
         self.pulse_width = 10
         self.pulse_speed = 20
         self.pulse_amp = 0.5
+        self.segments_per_food = 10
+        self.pending = 0
         
     def draw_head(self, screen):
         extra = round(self.head.width * (self.pulse_scale(0) - 1))
@@ -48,10 +50,19 @@ class Snake():
         self.head.y += self.dy * self.speed
 
     def move_body(self):
+        tail = self.body[-1].center if self.body else self.head.center
+
+        for i in range(len(self.body) - 1, 0, -1):
+            self.body[i].center = self.body[i - 1].center
+            
         if self.body:
-            for i in range(len(self.body) - 1, 0, -1):
-                self.body[i].center = self.body[i - 1].center
             self.body[0].center = self.head.center
+
+        if self.pending > 0:
+            new = pygame.Rect(0, 0, self.body_size, self.body_size)
+            new.center = tail
+            self.body.append(new)
+            self.pending -= 1
 
     def change_direction(self):
         keys = pygame.key.get_pressed()
@@ -76,6 +87,7 @@ class Snake():
         new = pygame.Rect(0, 0, self.body_size, self.body_size)
         new.center = self.head.center
         self.body.append(new)
+        self.pending += self.segments_per_food
         self.pulse_start = pygame.time.get_ticks()
 
     def draw(self, screen: pygame.Surface):
