@@ -79,6 +79,17 @@ class Snake():
         self.move_body()
         self.move_head()
 
+    def wrap(self, width, height):
+        if self.head.right > width:
+            self.head.left = 0
+        elif self.head.left < 0:
+            self.head.right = width
+
+        if self.head.bottom > height:
+            self.head.top = 0
+        elif self.head.top < 0:
+            self.head.bottom = height
+
 def game_over(hero):
     skip = 2 * hero.head.width // hero.speed
     if hero.head.collidelist(hero.body[skip:]) != -1:
@@ -109,6 +120,8 @@ while True:
 
     snake.draw(screen)
     snake.move()
+    snake.wrap(WIDTH, HEIGHT)
+    game_over(snake)
     snake.change_direction()
     
     pygame.display.update()
